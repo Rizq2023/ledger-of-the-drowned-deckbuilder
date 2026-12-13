@@ -31,25 +31,25 @@ function wrap(c, s, x, y, maxW, size, color, lh = size + 4) {
 
 function backdrop(c, tide = 0) {
   const g = c.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, "#0d2233"); g.addColorStop(0.55, "#14344a"); g.addColorStop(1, "#071521");
+  g.addColorStop(0, "#1b4a63"); g.addColorStop(0.55, "#256b84"); g.addColorStop(1, "#0e3550");
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   // drowned shelves
   for (let s = 0; s < 6; s++) {
     const x = 30 + s * 215;
-    c.fillStyle = "rgba(43,30,18,0.85)"; c.fillRect(x, 60, 170, 430);
+    c.fillStyle = "rgba(94,64,32,0.92)"; c.fillRect(x, 60, 170, 430);
     for (let shelf = 0; shelf < 5; shelf++) {
       c.fillStyle = "#3a2817"; c.fillRect(x, 130 + shelf * 82, 170, 8);
       for (let b = 0; b < 9; b++) {
-        const hues = ["#7a3b2e","#2e5fa3","#2e7d4f","#6d3fa0","#8a5a1d","#44586b"];
+        const hues = ["#c0503c","#3f83d6","#35a868","#9a5fd0","#d69a2e","#5f87a8"];
         c.fillStyle = hues[(s * 7 + shelf * 3 + b) % hues.length];
-        c.globalAlpha = 0.75; c.fillRect(x + 8 + b * 18, 82 + shelf * 82, 13, 48); c.globalAlpha = 1;
+        c.globalAlpha = 0.95; c.fillRect(x + 8 + b * 18, 82 + shelf * 82, 13, 48); c.globalAlpha = 1;
       }
     }
   }
   // water
   const wy = 520 - tide * 22;
   const wg = c.createLinearGradient(0, wy, 0, H);
-  wg.addColorStop(0, "rgba(46,130,160,0.55)"); wg.addColorStop(1, "rgba(8,40,60,0.92)");
+  wg.addColorStop(0, "rgba(80,180,205,0.65)"); wg.addColorStop(1, "rgba(16,80,110,0.94)");
   c.fillStyle = wg; c.fillRect(0, wy, W, H - wy);
   c.strokeStyle = "rgba(180,230,255,0.5)"; c.lineWidth = 2;
   for (let i = 0; i < 26; i++) {
@@ -67,16 +67,22 @@ function backdrop(c, tide = 0) {
 }
 
 function hud(c, run) {
-  c.fillStyle = "rgba(6,18,28,0.88)"; c.fillRect(0, 0, W, 46);
-  text(c, `❤ ${Math.max(0, run.hp)}/${run.maxHp}`, 24, 24, 20, "#ff8fa3", "left", true);
-  text(c, `🪙 ${run.gold} gold`, 170, 24, 19, "#ffe08a", "left", true);
-  text(c, `Floor ${run.floor}/3 · Room ${run.roomsDone + 1}/15`, 330, 24, 18, "#cfe6f5");
-  text(c, `🌊 Tide ${run.tide}`, 610, 24, 18, "#8fd3f4", "left", true);
-  text(c, `Deck ${run.deck.length} cards`, 740, 24, 18, "#cfe6f5");
+  c.fillStyle = "rgba(4,26,40,0.94)"; c.fillRect(0, 0, W, 54);
+  text(c, `❤ HP ${Math.max(0, run.hp)}/${run.maxHp}`, 24, 28, 24, "#ffb3c1", "left", true);
+  text(c, `🪙 ${run.gold}`, 215, 28, 23, "#ffe08a", "left", true);
+  text(c, `ROOM ${run.roomsDone + 1}/15 · FLOOR ${run.floor}/3`, 320, 28, 21, "#ffffff", "left", true);
+  text(c, `🌊 TIDE ${run.tide}`, 650, 28, 21, "#aee6ff", "left", true);
+  text(c, `DECK ${run.deck.length}`, 790, 28, 21, "#ffffff", "left", true);
   const relics = run.relics.map((r) => r.glyph).join(" ");
-  text(c, relics ? `Relics: ${relics}` : "Relics: —", 1248, 24, 17, "#f3e9d2", "right");
+  text(c, relics ? `RELICS ${relics}` : "RELICS —", 1256, 28, 19, "#ffe9b8", "right", true);
 }
 
+function objectiveBanner(c, left, right) {
+  c.fillStyle = "#f2c14e"; c.fillRect(0, 54, W, 40);
+  c.fillStyle = "#8a1f1f"; c.fillRect(0, 92, W, 4);
+  text(c, left, 24, 75, 21, "#2b1608", "left", true);
+  text(c, right, 1256, 75, 19, "#5c1a1a", "right", true);
+}
 export function drawCard(c, run, b, card, x, y, w = 152, h = 212, action = null) {
   const def = cardById(card.id), suit = SUITS[def.suit];
   const playable = !b || canPlay(run, b, card);
@@ -87,22 +93,22 @@ export function drawCard(c, run, b, card, x, y, w = 152, h = 212, action = null)
   c.fillStyle = g; rr(c, x, y, w, h, 12); c.fill(); c.restore();
   c.strokeStyle = suit.color; c.lineWidth = 4; rr(c, x + 3, y + 3, w - 6, h - 6, 10); c.stroke();
   c.fillStyle = suit.color; rr(c, x + 3, y + 3, w - 6, 40, 9); c.fill();
-  wrap(c, def.name, x + w / 2 + 17, y + 17, w - 52, 14.5, "#fff8e7", 16);
+  wrap(c, def.name, x + w / 2 + 18, y + 17, w - 54, 16.5, "#ffffff", 18);
   // cost orb
-  c.fillStyle = "#123a5c"; c.beginPath(); c.arc(x + 20, y + 20, 15, 0, 7); c.fill();
+  c.fillStyle = "#123a5c"; c.beginPath(); c.arc(x + 20, y + 20, 17, 0, 7); c.fill();
   c.strokeStyle = "#8fd3f4"; c.lineWidth = 2; c.stroke();
-  text(c, String(b ? costOf(run, b, card) : def.cost), x + 20, y + 21, 17, "#fff", "center", true);
-  text(c, `${suit.glyph} ${def.suit}`, x + w / 2, y + 56, 13, suit.ink, "center", true);
+  text(c, String(b ? costOf(run, b, card) : def.cost), x + 20, y + 21, 20, "#fff", "center", true);
+  text(c, `${suit.glyph} ${def.suit.toUpperCase()}`, x + w / 2, y + 56, 14.5, suit.ink, "center", true);
   // art window: suit sigil over waves
   c.fillStyle = suit.color; c.globalAlpha = 0.18; rr(c, x + 14, y + 68, w - 28, 52, 8); c.fill(); c.globalAlpha = 1;
-  text(c, suit.glyph, x + w / 2, y + 94, 40, suit.color, "center", true);
-  wrap(c, def.text, x + w / 2, y + 136, w - 22, 13.5, "#2b2118", 17);
+  text(c, suit.glyph, x + w / 2, y + 94, 48, suit.color, "center", true);
+  wrap(c, def.text, x + w / 2, y + 134, w - 20, 15, "#1d1408", 19);
   if (card.held > 0) {
     c.fillStyle = "#2e7d4f"; rr(c, x + 10, y + h - 30, w - 20, 22, 8); c.fill();
-    text(c, `INTEREST +${interestOf(run, card)}`, x + w / 2, y + h - 19, 13, "#fff", "center", true);
+    text(c, `▲ INTEREST +${interestOf(run, card)}`, x + w / 2, y + h - 19, 14.5, "#fff", "center", true);
   } else if (def.debt) {
     c.fillStyle = "#8a1f1f"; rr(c, x + 10, y + h - 30, w - 20, 22, 8); c.fill();
-    text(c, "DEBT — pay next turn", x + w / 2, y + h - 19, 12.5, "#fff", "center", true);
+    text(c, "DEBT — PAY NEXT", x + w / 2, y + h - 19, 14, "#fff", "center", true);
   }
   if (card.waterlogged) text(c, "💧 Waterlogged", x + w / 2, y + h - 42, 12, "#2e5fa3", "center", true);
   if (!playable) { c.fillStyle = "rgba(10,20,30,0.45)"; rr(c, x, y, w, h, 12); c.fill(); }
@@ -137,21 +143,21 @@ function drawEnemy(c, e, x, y, scale = 1) {
   // intent pill
   if (e.intent) {
     const label = intentLabel(e.intent) + (e.intent.counter ? ` vs ${e.intent.counter}` : "");
-    c.font = "700 17px Georgia, serif";
-    const w = c.measureText(label).width + 30;
+    c.font = "700 22px Georgia, serif";
+    const w = c.measureText(label).width + 40;
     c.fillStyle = e.intent.kind === "attack" ? "#8a1f1f" : "#1d4e5f";
-    rr(c, x - w / 2, y - 168 * scale, w, 34, 17); c.fill();
-    c.strokeStyle = "#f3e9d2"; c.lineWidth = 1.5; c.stroke();
-    text(c, label, x, y - 150 * scale, 17, "#fff8e7", "center", true);
+    rr(c, x - w / 2, y - 176 * scale, w, 44, 22); c.fill();
+    c.strokeStyle = "#ffffff"; c.lineWidth = 3; c.stroke();
+    text(c, label, x, y - 153 * scale, 22, "#ffffff", "center", true);
   }
-  text(c, e.name, x, y + 140 * scale, 19, "#fff8e7", "center", true);
+  text(c, e.name, x, y + 140 * scale, 23, "#ffffff", "center", true);
   // hp bar
   const bw = 170 * scale;
-  c.fillStyle = "rgba(0,0,0,0.6)"; rr(c, x - bw / 2, y + 154 * scale, bw, 20, 9); c.fill();
+  c.fillStyle = "rgba(0,0,0,0.6)"; rr(c, x - bw / 2, y + 154 * scale, bw, 26, 11); c.fill();
   c.fillStyle = e.hp / e.maxHp > 0.35 ? "#c0392b" : "#ff6b6b";
-  rr(c, x - bw / 2 + 2, y + 156 * scale, Math.max(0, (bw - 4) * e.hp / e.maxHp), 16, 8); c.fill();
+  rr(c, x - bw / 2 + 2, y + 156 * scale, Math.max(0, (bw - 4) * e.hp / e.maxHp), 22, 10); c.fill();
   text(c, `${Math.max(0, e.hp)}/${e.maxHp}${e.block ? `  ⛨${e.block}` : ""}${e.weaken ? `  weak${e.weaken}` : ""}${e.vulnerable ? `  vuln${e.vulnerable}` : ""}`,
-    x, y + 165 * scale, 14, "#fff", "center", true);
+    x, y + 168 * scale, 17, "#fff", "center", true);
 }
 
 function drawButton(c, b) {
@@ -197,42 +203,62 @@ export function render(c, s) {
 
 function renderCombat(c, s) {
   const run = s.run, b = s.battle;
+  objectiveBanner(c, "🎯 OBJECTIVE: CLEAR 15 ROOMS — BEAT THE AUDITOR SUPREME",
+    "60 CARDS · 18 RELICS · 18 ENEMIES");
   // route strip: rooms ahead to the boss
-  text(c, "ROUTE:", 24, 70, 14, "#8fd3f4", "left", true);
   const route = [];
   for (let f = run.floor; f <= 3; f++) route.push(`Floor ${f} ⚔⚔⚔⚔ 👑`);
-  text(c, route.join("  →  "), 92, 70, 15, "#cfe6f5");
-  // player
-  c.fillStyle = "#274b63"; c.beginPath(); c.arc(150, 300, 62, 0, 7); c.fill();
-  c.strokeStyle = "#8fd3f4"; c.lineWidth = 3; c.stroke();
-  text(c, "🧾", 150, 292, 54, "#fff", "center");
-  text(c, "The Collector (you)", 150, 382, 18, "#fff8e7", "center", true);
-  text(c, `❤ ${Math.max(0, run.hp)}/${run.maxHp}   ⛨ Block ${b.block}`, 150, 410, 18, "#ffe08a", "center", true);
-  if (run.weaken) text(c, `Weakened ${run.weaken}`, 150, 436, 15, "#ff8fa3", "center");
+  c.fillStyle = "rgba(4,26,40,0.85)"; rr(c, 16, 102, 580, 32, 9); c.fill();
+  text(c, `ROUTE  ${route.join("  →  ")}`, 28, 119, 16, "#cfeeff", "left", true);
+  // player: the Collector, a gold-hooded figure holding the master ledger
+  c.save(); c.translate(150, 292);
+  c.fillStyle = "#0f766e"; c.beginPath();
+  c.moveTo(-62, 108); c.quadraticCurveTo(-74, -34, 0, -86);
+  c.quadraticCurveTo(74, -34, 62, 108); c.closePath(); c.fill();
+  c.strokeStyle = "#f2c14e"; c.lineWidth = 5; c.stroke();
+  c.fillStyle = "#ffe3b3"; c.beginPath(); c.arc(0, -46, 32, 0, 7); c.fill();
+  c.fillStyle = "#12303f";
+  c.beginPath(); c.arc(-12, -50, 5, 0, 7); c.arc(12, -50, 5, 0, 7); c.fill();
+  c.strokeStyle = "#12303f"; c.lineWidth = 3.5;
+  c.beginPath(); c.arc(0, -28, 11, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+  c.fillStyle = "#f2c14e"; c.beginPath();
+  c.moveTo(-34, -70); c.quadraticCurveTo(0, -112, 34, -70); c.quadraticCurveTo(0, -84, -34, -70); c.fill();
+  c.fillStyle = "#fff3d6"; rr(c, -38, 30, 76, 54, 5); c.fill();
+  c.strokeStyle = "#8a5a1d"; c.lineWidth = 3; rr(c, -38, 30, 76, 54, 5); c.stroke();
+  c.beginPath(); c.moveTo(0, 30); c.lineTo(0, 84); c.stroke();
+  text(c, "§ §", 0, 57, 20, "#8a1f1f", "center", true);
+  c.restore();
+  text(c, "THE COLLECTOR (YOU)", 154, 420, 17, "#ffffff", "center", true);
+  c.fillStyle = "#8a1f1f"; rr(c, 52, 432, 196, 34, 10); c.fill();
+  c.strokeStyle = "#ffffff"; c.lineWidth = 2; c.stroke();
+  text(c, `❤ ${Math.max(0, run.hp)}/${run.maxHp}   ⛨ BLOCK ${b.block}`, 150, 450, 19, "#ffffff", "center", true);
+  if (run.weaken) text(c, `WEAKENED ${run.weaken}`, 150, 482, 15, "#ffb3c1", "center", true);
   // enemies
   const alive = b.enemies.filter((e) => e.hp > 0);
   alive.forEach((e, i) => {
-    const x = alive.length === 1 ? 830 : 660 + i * 330;
+    const x = alive.length === 1 ? 830 : 640 + i * 320;
     e.x = x;
-    if (i === s.target) { c.strokeStyle = "#ffd166"; c.lineWidth = 3; c.setLineDash([8, 6]); rr(c, x - 105, 120, 210, 330, 16); c.stroke(); c.setLineDash([]); }
+    if (i === s.target) { c.strokeStyle = "#ffd166"; c.lineWidth = 3; c.setLineDash([8, 6]); rr(c, x - 108, 104, 216, 356, 16); c.stroke(); c.setLineDash([]); }
     drawEnemy(c, e, x, 285, e.kind === "boss" ? 1.18 : 1);
-    buttons.push({ x: x - 105, y: 120, w: 210, h: 330, action: `target:${i}` });
+    buttons.push({ x: x - 108, y: 104, w: 216, h: 356, action: `target:${i}` });
   });
   // ledger panel
-  c.fillStyle = "rgba(6,18,28,0.82)"; rr(c, 1058, 92, 202, 300, 12); c.fill();
+  c.fillStyle = "rgba(4,26,40,0.94)"; rr(c, 1052, 104, 214, 300, 12); c.fill();
   c.strokeStyle = "#8a5a1d"; c.stroke();
-  text(c, "📒 THE LEDGER", 1159, 116, 16, "#ffe08a", "center", true);
-  text(c, "played this fight:", 1159, 140, 13, "#cfe6f5", "center");
+  text(c, "📒 THE LEDGER", 1159, 128, 19, "#ffe08a", "center", true);
+  text(c, "PLAYED THIS FIGHT:", 1159, 154, 14, "#cfeeff", "center", true);
   const counts = Object.entries(b.counts);
   if (!counts.length) text(c, "(nothing yet)", 1159, 166, 13, "#9db8c9", "center");
   counts.forEach(([suit, n], i) =>
-    text(c, `${SUITS[suit].glyph} ${suit} × ${n}`, 1159, 166 + i * 24, 15, "#f3e9d2", "center"));
-  text(c, "counter-readers", 1159, 292, 12.5, "#ff8fa3", "center");
-  text(c, "punish your favourite", 1159, 312, 12.5, "#ff8fa3", "center");
-  text(c, `Turn ${b.turn}`, 1159, 352, 16, "#8fd3f4", "center", true);
-  if (b.debtDue) text(c, `Debt due: ${b.debtDue} Ink`, 1159, 376, 14, "#ff8fa3", "center", true);
+    text(c, `${SUITS[suit].glyph} ${suit} × ${n}`, 1159, 182 + i * 27, 18, "#ffffff", "center", true));
+  text(c, "⚠ COUNTER-READERS", 1159, 306, 15, "#ffb3c1", "center", true);
+  text(c, "punish your favourite suit", 1159, 328, 14, "#ffb3c1", "center", true);
+  text(c, `TURN ${b.turn}`, 1159, 362, 20, "#aee6ff", "center", true);
+  if (b.debtDue) text(c, `⚠ DEBT DUE: ${b.debtDue} INK`, 1159, 388, 15, "#ffb3c1", "center", true);
   // log line
-  text(c, b.log[b.log.length - 1] || "", 400, 472, 16, "#f3e9d2", "center");
+  const logLine = b.log[b.log.length - 1] || "";
+  if (logLine) { c.fillStyle = "rgba(4,26,40,0.88)"; rr(c, 240, 460, 520, 32, 10); c.fill();
+    text(c, logLine, 500, 477, 17, "#ffffff", "center", true); }
   // deck / discard piles
   const pile = (x, label, n, glyph) => {
     c.fillStyle = "#f0e2c4"; rr(c, x, 540, 86, 118, 9); c.fill();
@@ -244,10 +270,10 @@ function renderCombat(c, s) {
   pile(28, "DECK", b.draw.length, "🂠");
   pile(1166, "DISCARD", b.discard.length, "🗑");
   // Ink counter
-  c.fillStyle = "#123a5c"; c.beginPath(); c.arc(168, 600, 46, 0, 7); c.fill();
+  c.fillStyle = "#123a5c"; c.beginPath(); c.arc(168, 600, 50, 0, 7); c.fill();
   c.strokeStyle = "#8fd3f4"; c.lineWidth = 4; c.stroke();
   text(c, "INK", 168, 578, 15, "#8fd3f4", "center", true);
-  text(c, `${b.ink}/${b.maxInk}`, 168, 606, 30, "#fff", "center", true);
+  text(c, `${b.ink}/${b.maxInk}`, 168, 608, 34, "#fff", "center", true);
   // hand
   const n = b.hand.length, cw = 152, gap = n > 5 ? Math.min(128, 760 / n) : 162;
   const x0 = 640 - ((n - 1) * gap + cw) / 2;
@@ -259,40 +285,40 @@ function renderCombat(c, s) {
 
 function renderMap(c, s) {
   const run = s.run;
-  text(c, `FLOOR ${run.floor} — CHOOSE YOUR NEXT ROOM`, 640, 86, 34, "#f6ead0", "center", true);
-  text(c, "15 rooms a run: 3 floors × 4 rooms + a boss. The Tide rises when a floor falls.", 640, 122, 18, "#8fd3f4", "center");
+  objectiveBanner(c, "🎯 OBJECTIVE: REACH THE AUDITOR SUPREME IN ROOM 15", "15 ROOMS · 3 BOSSES · 18 RELICS");
+  text(c, "3 floors × 4 rooms + a boss each — the Tide rises when a floor falls.", 640, 118, 19, "#eaf7ff", "center", true);
   run.map.forEach((floor, fi) => {
     const x0 = 150 + fi * 370;
-    text(c, `FLOOR ${floor.floor}${floor.floor === run.floor ? " ← you" : ""}`, x0 + 130, 168, 20,
+    text(c, `FLOOR ${floor.floor}${floor.floor === run.floor ? " ← YOU" : ""}`, x0 + 130, 152, 24,
       floor.floor === run.floor ? "#ffe08a" : "#9db8c9", "center", true);
     floor.rows.forEach((row, ri) => {
       row.forEach((node, ci) => {
-        const x = x0 + 40 + ci * 92, y = 215 + ri * 86;
+        const x = x0 + 40 + ci * 92, y = 198 + ri * 84;
         const active = floor.floor === run.floor && ri === run.row;
         c.fillStyle = node.done ? "#2e7d4f" : active ? "#8a5a1d" : "rgba(20,44,64,0.9)";
-        c.beginPath(); c.arc(x, y, 34, 0, 7); c.fill();
+        c.beginPath(); c.arc(x, y, 38, 0, 7); c.fill();
         c.strokeStyle = active ? "#ffd166" : "#5b7d94"; c.lineWidth = active ? 4 : 2; c.stroke();
-        text(c, node.done ? "✓" : ROOM[node.type].glyph, x, y - 4, 26, "#fff8e7", "center", true);
-        text(c, ROOM[node.type].label, x, y + 50, 13, active ? "#ffe08a" : "#cfe6f5", "center");
+        text(c, node.done ? "✓" : ROOM[node.type].glyph, x, y - 12, 28, "#ffffff", "center", true);
+        text(c, ROOM[node.type].label, x, y + 20, 12.5, active ? "#ffe08a" : "#ffffff", "center", true);
         if (active) buttons.push({ x: x - 38, y: y - 38, w: 76, h: 88, action: `room:${ci}` });
         if (ri < 3) { c.strokeStyle = "rgba(143,211,244,0.45)"; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y + 36); c.lineTo(x, y + 52); c.stroke(); }
       });
     });
-    const bx = x0 + 130, by = 215 + 4 * 86;
+    const bx = x0 + 130, by = 198 + 4 * 84;
     const bossActive = floor.floor === run.floor && run.row === 4;
     c.fillStyle = floor.boss.done ? "#2e7d4f" : bossActive ? "#8a1f1f" : "rgba(60,20,20,0.9)";
-    c.beginPath(); c.arc(bx, by, 40, 0, 7); c.fill();
+    c.beginPath(); c.arc(bx, by, 44, 0, 7); c.fill();
     c.strokeStyle = bossActive ? "#ffd166" : "#8a5a1d"; c.lineWidth = 3; c.stroke();
     text(c, floor.boss.done ? "✓" : "👑", bx, by - 4, 30, "#fff8e7", "center", true);
-    text(c, ["The Bailiff","The Drowned Auditor","The Auditor Supreme"][fi], bx, by + 56, 14, "#ffe08a", "center", true);
+    text(c, ["THE BAILIFF","THE DROWNED AUDITOR","THE AUDITOR SUPREME"][fi], bx, by + 62, 16, "#ffe08a", "center", true);
     if (bossActive) buttons.push({ x: bx - 44, y: by - 44, w: 88, h: 100, action: "room:boss" });
   });
 }
 
 function panel(c, title, sub) {
-  c.fillStyle = "rgba(6,18,28,0.88)"; rr(c, 140, 90, 1000, 540, 18); c.fill();
+  c.fillStyle = "rgba(8,48,70,0.95)"; rr(c, 140, 90, 1000, 540, 18); c.fill();
   c.strokeStyle = "#8a5a1d"; c.lineWidth = 2; c.stroke();
-  text(c, title, 640, 140, 36, "#f6ead0", "center", true);
+  text(c, title, 640, 140, 40, "#ffffff", "center", true);
   if (sub) wrap(c, sub, 640, 185, 900, 19, "#cfe6f5", 26);
 }
 function renderDraft(c, s) {

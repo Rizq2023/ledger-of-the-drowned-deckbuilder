@@ -194,7 +194,11 @@ function pose(name) {
   if (name === "cover" || name === "boss") {
     run.floor = name === "boss" ? 3 : 1; run.tide = name === "boss" ? 2 : 0; run.roomsDone = name === "boss" ? 14 : 2;
     s.battle = startBattle(run, name === "boss" ? "boss" : "battle", rng);
-    if (name === "cover" && s.battle.enemies.length === 1) { /* keep one; intent still reads */ }
+    if (name === "cover" && s.battle.enemies.length === 1) {
+      const moth = { ...s.battle.enemies[0], name: "Ledger Moth", hp: 28, maxHp: 28,
+        intent: { kind: "block", amount: 7 } };
+      s.battle.enemies.push(moth);
+    }
     s.battle.hand = ["demand-note","wax-seal","compound-claim","borrowed-ink","summons"].map(instance);
     s.battle.hand[2].held = 2;
     s.battle.ledger = ["Demand Note","Wax Seal","Demand Note"];
